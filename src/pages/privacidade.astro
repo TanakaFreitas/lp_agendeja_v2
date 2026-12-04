@@ -3,12 +3,14 @@ import Base from '../layouts/Base.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { APP, SITE, WHATSAPP_EXIBICAO, whatsapp } from '../data/links';
-import { META_PIXEL_ID } from '../data/analytics';
+import { ANUNCIOS, META_PIXEL_ID, TIKTOK_PIXEL_ID } from '../data/analytics';
 
-// Aviso do SITE, e só dele. O Meta Pixel é descrito aqui só quando está ligado em
+// Aviso do SITE, e só dele. Cada pixel é descrito aqui só quando está ligado em
 // src/data/analytics.ts: um aviso que anuncia uma coleta que não acontece erra tanto
 // quanto um que esconde uma que acontece.
-const anuncia = META_PIXEL_ID !== null;
+const meta = META_PIXEL_ID !== null;
+const tiktok = TIKTOK_PIXEL_ID !== null;
+const pixels = meta && tiktok ? 'O Meta Pixel e o Pixel do TikTok' : meta ? 'O Meta Pixel' : 'O Pixel do TikTok';
 
 const title = 'Privacidade do site — Agende Já';
 const description = 'O que o site agendeja.app.br coleta, para quê, por quanto tempo e como pedir acesso ou exclusão.';
@@ -23,7 +25,7 @@ const contato = whatsapp('Olá! Tenho uma dúvida sobre a privacidade do site do
       <div class="container coluna">
         <header class="cabeca">
           <h1 id="privacidade-title">Privacidade do site</h1>
-          <p class="meta">Última atualização: 26 de outubro de 2026</p>
+          <p class="meta">Última atualização: 4 de dezembro de 2026</p>
         </header>
 
         <div class="prose">
@@ -41,14 +43,27 @@ const contato = whatsapp('Olá! Tenho uma dúvida sobre a privacidade do site do
 
           <h2>2. O que este site coleta</h2>
           <p>Este site não tem formulário e não pede login.</p>
+          {meta && (
+            <p>
+              <strong>O Meta Pixel, só se você permitir.</strong> Ele mede os nossos anúncios no Facebook e no
+              Instagram: registra que você abriu uma página deste site e se tocou em “Testar grátis” ou em “Falar no
+              WhatsApp”. Para isso grava um cookie (<code>_fbp</code>) no seu navegador e manda à Meta o endereço da
+              página, o seu IP e dados do navegador.
+            </p>
+          )}
+          {tiktok && (
+            <p>
+              <strong>O Pixel do TikTok, só se você permitir.</strong> Ele faz o mesmo para os nossos anúncios no
+              TikTok: registra as páginas que você abriu e os mesmos dois toques. Para isso grava cookies (como{' '}
+              <code>_ttp</code>) no seu navegador e manda ao TikTok o endereço da página, o seu IP e dados do
+              navegador.
+            </p>
+          )}
           {
-            anuncia ? (
+            ANUNCIOS ? (
               <p>
-                <strong>O Meta Pixel, só se você permitir.</strong> Ele mede os nossos anúncios no Facebook e no
-                Instagram: registra que você abriu uma página deste site e se tocou em “Testar grátis” ou em “Falar
-                no WhatsApp”. Para isso grava um cookie (<code>_fbp</code>) no seu navegador e manda à Meta o
-                endereço da página, o seu IP e dados do navegador. Nada disso carrega antes de você tocar em
-                “Aceitar” no aviso de cookies. A sua escolha fica guardada no próprio navegador, sem cookie.
+                Nada disso carrega antes de você tocar em “Aceitar” no aviso de cookies. A sua escolha fica guardada
+                no próprio navegador, sem cookie.
               </p>
             ) : (
               <p>
@@ -64,24 +79,33 @@ const contato = whatsapp('Olá! Tenho uma dúvida sobre a privacidade do site do
 
           <h2>3. Para que os dados são usados</h2>
           {
-            anuncia && (
+            ANUNCIOS && (
               <p>
-                O Meta Pixel serve para saber se os anúncios trazem donos de barbearia interessados no Agende Já e
-                para a Meta mostrá-los a pessoas parecidas. A base legal é o seu consentimento, que você dá ou recusa
-                no aviso de cookies e pode retirar quando quiser em “Preferências de cookies”, no rodapé.
+                {pixels} {meta && tiktok ? 'servem' : 'serve'} para saber se os anúncios trazem donos de barbearia
+                interessados no Agende Já e para mostrá-los a pessoas parecidas. A base legal é o seu consentimento,
+                que você dá ou recusa no aviso de cookies e pode retirar quando quiser em “Preferências de cookies”,
+                no rodapé.
               </p>
             )
           }
           <p>Os dados não são vendidos e não alimentam lista de terceiros.</p>
 
           <h2>4. Por quanto tempo ficam</h2>
+          {meta && (
+            <p>
+              O cookie <code>_fbp</code> vale por até 90 dias. O que a Meta recebe segue a{' '}
+              <a href="https://www.facebook.com/privacy/policy/">Política de Privacidade da Meta</a>.
+            </p>
+          )}
+          {tiktok && (
+            <p>
+              O cookie <code>_ttp</code> vale por até 13 meses. O que o TikTok recebe segue a{' '}
+              <a href="https://www.tiktok.com/legal/page/row/privacy-policy/pt-BR">Política de Privacidade do TikTok</a>.
+            </p>
+          )}
           {
-            anuncia ? (
-              <p>
-                O cookie <code>_fbp</code> vale por até 90 dias e é apagado quando você recusa depois de ter aceitado.
-                O que a Meta recebe segue a <a href="https://www.facebook.com/privacy/policy/">Política de
-                Privacidade da Meta</a>.
-              </p>
+            ANUNCIOS ? (
+              <p>Os cookies das tags são apagados quando você recusa depois de ter aceitado.</p>
             ) : (
               <p>Este site não guarda dados de quem o visita.</p>
             )

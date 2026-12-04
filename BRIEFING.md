@@ -420,11 +420,12 @@ Tiradas da Ajuda do app. Pode reescrever o estilo, sem mudar o fato.
   `preload` só do peso do hero.
 - **Acessibilidade:** AA, foco visível, `alt` em toda imagem, hierarquia de
   títulos correta, alvos de toque ≥ 44 px.
-- **Privacidade:** o único cookie de terceiros é o do Meta Pixel, e só depois
-  do "Aceitar" no aviso de cookies (decidido pelo usuário em 23/10/2026, para
-  os anúncios na Meta). Ele dispara `Lead` no clique para o cadastro e
-  `Contact` no WhatsApp. O id fica em `src/data/analytics.ts`; sem id, não há
-  Pixel nem aviso. `/privacidade/` descreve o que está ligado. Se houver mais
+- **Privacidade:** os únicos cookies de terceiros são os do Meta Pixel
+  (decidido pelo usuário em 23/10/2026, para os anúncios na Meta) e os do
+  Pixel do TikTok (04/12/2026, para os anúncios no TikTok), os dois no mesmo
+  aviso e só depois do "Aceitar". Os dois disparam `Lead` no clique para o
+  cadastro e `Contact` no WhatsApp. Os ids ficam em `src/data/analytics.ts`;
+  sem nenhum, não há pixel nem aviso. `/privacidade/` descreve o que está ligado. Se houver mais
   analytics, Cloudflare Web Analytics (sem cookie).
 - **Fechamento por IA:** o relatório da barbearia, que inclui nomes de clientes, é enviado a um
   modelo de IA (hoje, DeepSeek) para escrever a análise. Se a página falar do fechamento,
