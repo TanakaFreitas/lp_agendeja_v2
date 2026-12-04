@@ -2,7 +2,7 @@
 import Logo from './Logo.astro';
 import WhatsAppIcon from './WhatsAppIcon.astro';
 import { LOGIN, WHATSAPP_EXIBICAO, whatsapp } from '../data/links';
-import { META_PIXEL_ID } from '../data/analytics';
+import { ANUNCIOS } from '../data/analytics';
 
 const ano = new Date().getFullYear();
 ---
@@ -32,7 +32,7 @@ const ano = new Date().getFullYear();
     <p>© Agende Já {ano}</p>
     <a href="/privacidade/">Privacidade do site</a>
     {
-      META_PIXEL_ID && (
+      ANUNCIOS && (
         /* Reabre o aviso de cookies (ConsentimentoCookies.astro). */
         <button type="button" data-abrir-consentimento>
           Preferências de cookies
