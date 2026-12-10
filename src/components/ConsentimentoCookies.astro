@@ -1,24 +1,39 @@
 ---
 /**
- * Aviso de consentimento do Meta Pixel (LGPD, BRIEFING §12). Nada carrega antes do
- * "Aceitar", e "Recusar" tem o mesmo tamanho e o mesmo lugar: recusa que dá mais
- * trabalho que aceitar não é escolha livre. "Preferências de cookies", no rodapé,
- * reabre o aviso, e recusar depois de aceitar apaga os cookies do Pixel e recarrega
- * a página. Sem META_PIXEL_ID em src/data/analytics.ts, nada disto é renderizado.
+ * Aviso de consentimento das tags de anúncio (LGPD, BRIEFING §12): o Meta Pixel desde
+ * 23/10/2026 e o Pixel do TikTok desde 04/12/2026. Nada carrega antes do "Aceitar", e
+ * "Recusar" tem o mesmo tamanho e o mesmo lugar: recusa que dá mais trabalho que
+ * aceitar não é escolha livre. "Preferências de cookies", no rodapé, reabre o aviso, e
+ * recusar depois de aceitar apaga os cookies das tags e recarrega a página. Sem
+ * META_PIXEL_ID nem TIKTOK_PIXEL_ID em src/data/analytics.ts, nada disto é renderizado.
  *
- * Eventos: `Lead` no toque em qualquer link para o cadastro (é o que a campanha
- * otimiza) e `Contact` no toque em qualquer link do WhatsApp.
+ * Eventos (Meta e TikTok): `Lead` no toque em qualquer link para o cadastro (é o que as
+ * campanhas otimizam) e `Contact` no toque em qualquer link do WhatsApp.
  */
-import { META_PIXEL_ID } from '../data/analytics';
+import { ANUNCIOS, META_PIXEL_ID, TIKTOK_PIXEL_ID } from '../data/analytics';
+
+const lista = (itens: string[]) =>
+  itens.length > 1 ? `${itens.slice(0, -1).join(', ')} e ${itens.at(-1)}` : itens[0];
+const nomes = [...(META_PIXEL_ID ? ['o Meta Pixel'] : []), ...(TIKTOK_PIXEL_ID ? ['o Pixel do TikTok'] : [])];
+const onde = lista([...(META_PIXEL_ID ? ['no Facebook', 'no Instagram'] : []), ...(TIKTOK_PIXEL_ID ? ['no TikTok'] : [])]);
+const plural = nomes.length > 1;
 ---
 
 {
-  META_PIXEL_ID && (
-    <div id="consentimento-cookies" data-pixel-id={META_PIXEL_ID} role="region" aria-label="Aviso de cookies" hidden>
+  ANUNCIOS && (
+    <div
+      id="consentimento-cookies"
+      data-pixel-id={META_PIXEL_ID}
+      data-tiktok-pixel-id={TIKTOK_PIXEL_ID}
+      role="region"
+      aria-label="Aviso de cookies"
+      hidden
+    >
       <div class="container inner">
         <p>
-          Com a sua permissão, usamos o Meta Pixel para medir os nossos anúncios no Facebook e no Instagram. Ele
-          grava um cookie no seu navegador. Veja a <a href="/privacidade/">privacidade do site</a>.
+          Com a sua permissão, usamos {lista(nomes)} para medir os nossos anúncios {onde}.{' '}
+          {plural ? 'Eles gravam cookies' : 'Ele grava um cookie'} no seu navegador. Veja a{' '}
+          <a href="/privacidade/">privacidade do site</a>.
         </p>
         <div class="acoes">
           <button type="button" class="btn btn--outline" data-consentimento="recusar">Recusar</button>
@@ -32,9 +47,12 @@ import { META_PIXEL_ID } from '../data/analytics';
 <script>
   import { CADASTRO } from '../data/links';
 
-  const CHAVE = 'consentimento-anuncios';
+  // Chave nova com o TikTok (04/12/2026): quem aceitou antes responde de novo, já
+  // sabendo da tag nova.
+  const CHAVE = 'consentimento-anuncios-2';
   const banner = document.querySelector<HTMLElement>('#consentimento-cookies');
   const pixelId = banner?.dataset.pixelId;
+  const tiktokPixelId = banner?.dataset.tiktokPixelId;
 
   type Fbq = ((...args: unknown[]) => void) & {
     callMethod?: (...args: unknown[]) => void;
@@ -43,7 +61,19 @@ import { META_PIXEL_ID } from '../data/analytics';
     loaded: boolean;
     version: string;
   };
-  const w = window as unknown as { fbq?: Fbq; _fbq?: Fbq };
+  type Ttq = unknown[] & {
+    methods: string[];
+    setAndDefer: (alvo: Record<string, unknown>, metodo: string) => void;
+    instance: (id: string) => unknown;
+    load: (id: string, opcoes?: Record<string, unknown>) => void;
+    page: () => void;
+    track: (evento: string, dados?: Record<string, unknown>) => void;
+    revokeConsent?: () => void;
+    _i?: Record<string, unknown[] & { _u?: string }>;
+    _t?: Record<string, number>;
+    _o?: Record<string, unknown>;
+  };
+  const w = window as unknown as { fbq?: Fbq; _fbq?: Fbq; ttq?: Ttq; TiktokAnalyticsObject?: string };
 
   // O navegador pode recusar o armazenamento (modo privado, dados bloqueados).
   const ler = () => {
@@ -61,6 +91,13 @@ import { META_PIXEL_ID } from '../data/analytics';
     }
   };
 
+  const carregarScript = (src: string) => {
+    const s = document.createElement('script');
+    s.async = true;
+    s.src = src;
+    document.head.append(s);
+  };
+
   // Bootstrap oficial do Meta Pixel, sem <script> inline.
   const ativarPixel = (id: string) => {
     if (!w.fbq) {
@@ -74,13 +111,72 @@ import { META_PIXEL_ID } from '../data/analytics';
       n.queue = [];
       w.fbq = n;
       w._fbq = w._fbq || n;
-      const s = document.createElement('script');
-      s.async = true;
-      s.src = 'https://connect.facebook.net/en_US/fbevents.js';
-      document.head.append(s);
+      carregarScript('https://connect.facebook.net/en_US/fbevents.js');
     }
     w.fbq('init', id);
     w.fbq('track', 'PageView');
+  };
+
+  // Bootstrap oficial do Pixel do TikTok (o código-base do Gerenciador de Eventos),
+  // sem <script> inline: a fila `ttq` guarda as chamadas até o events.js chegar.
+  // O mesmo do lp_escolar.
+  const ativarTiktok = (id: string) => {
+    if (!w.ttq) {
+      w.TiktokAnalyticsObject = 'ttq';
+      const ttq = [] as unknown as Ttq;
+      w.ttq = ttq;
+      ttq.methods = [
+        'page',
+        'track',
+        'identify',
+        'instances',
+        'debug',
+        'on',
+        'off',
+        'once',
+        'ready',
+        'alias',
+        'group',
+        'enableCookie',
+        'disableCookie',
+        'holdConsent',
+        'revokeConsent',
+        'grantConsent',
+      ];
+      ttq.setAndDefer = (alvo, metodo) => {
+        alvo[metodo] = (...args: unknown[]) => {
+          (alvo as unknown as unknown[]).push([metodo, ...args]);
+        };
+      };
+      for (const metodo of ttq.methods) {
+        ttq.setAndDefer(ttq as unknown as Record<string, unknown>, metodo);
+      }
+      ttq.instance = (pixel) => {
+        const fila = ttq._i?.[pixel] ?? [];
+        for (const metodo of ttq.methods) {
+          ttq.setAndDefer(fila as unknown as Record<string, unknown>, metodo);
+        }
+        return fila;
+      };
+      ttq.load = (pixel, opcoes) => {
+        const src = 'https://analytics.tiktok.com/i18n/pixel/events.js';
+        ttq._i = ttq._i || {};
+        ttq._i[pixel] = [];
+        ttq._i[pixel]._u = src;
+        ttq._t = ttq._t || {};
+        ttq._t[pixel] = Date.now();
+        ttq._o = ttq._o || {};
+        ttq._o[pixel] = opcoes || {};
+        carregarScript(`${src}?sdkid=${pixel}&lib=ttq`);
+      };
+    }
+    w.ttq.load(id);
+    w.ttq.page();
+  };
+
+  const ativar = () => {
+    if (pixelId) ativarPixel(pixelId);
+    if (tiktokPixelId) ativarTiktok(tiktokPixelId);
   };
 
   // Os cookies podem ficar no domínio de cima (.agendeja.app.br): tenta cada nível.
@@ -90,7 +186,11 @@ import { META_PIXEL_ID } from '../data/analytics';
     for (let i = 0; i < partes.length - 1; i++) {
       dominios.push(`; domain=.${partes.slice(i).join('.')}`);
     }
-    for (const nome of ['_fbp', '_fbc']) {
+    const tiktok = document.cookie
+      .split(';')
+      .map((c) => c.split('=')[0].trim())
+      .filter((nome) => nome.startsWith('ttcsid') || nome.startsWith('_tt'));
+    for (const nome of ['_fbp', '_fbc', ...tiktok]) {
       for (const dominio of dominios) {
         document.cookie = `${nome}=; Max-Age=0; path=/${dominio}`;
       }
@@ -103,9 +203,9 @@ import { META_PIXEL_ID } from '../data/analytics';
     banner.querySelector<HTMLButtonElement>('[data-consentimento]')?.focus();
   };
 
-  if (banner && pixelId) {
+  if (banner && (pixelId || tiktokPixelId)) {
     const escolha = ler();
-    if (escolha === 'aceito') ativarPixel(pixelId);
+    if (escolha === 'aceito') ativar();
     else if (escolha !== 'recusado') banner.hidden = false;
 
     banner.addEventListener('click', (evento) => {
@@ -117,21 +217,28 @@ import { META_PIXEL_ID } from '../data/analytics';
       banner.hidden = true;
 
       if (aceitou) {
-        if (antes !== 'aceito') ativarPixel(pixelId);
-      } else if (antes === 'aceito' || w.fbq) {
-        // Revogação: o Pixel já rodou nesta página e não dá para descarregá-lo.
+        if (antes !== 'aceito') ativar();
+      } else if (antes === 'aceito' || w.fbq || w.ttq) {
+        // Revogação: as tags já rodaram nesta página e não dá para descarregá-las.
         w.fbq?.('consent', 'revoke');
+        w.ttq?.revokeConsent?.();
         apagarCookies();
         location.reload();
       }
     });
 
-    // Sem "Aceitar", fbq não existe e nada sai.
+    // Sem "Aceitar", fbq e ttq não existem e nada sai.
     document.addEventListener('click', (evento) => {
       const alvo = evento.target as HTMLElement;
-      if (alvo.closest('[data-abrir-consentimento]')) mostrar();
-      else if (alvo.closest(`a[href^="${CADASTRO}"]`)) w.fbq?.('track', 'Lead');
-      else if (alvo.closest('a[href^="https://wa.me/"]')) w.fbq?.('track', 'Contact');
+      if (alvo.closest('[data-abrir-consentimento]')) {
+        mostrar();
+      } else if (alvo.closest(`a[href^="${CADASTRO}"]`)) {
+        w.fbq?.('track', 'Lead');
+        w.ttq?.track('Lead');
+      } else if (alvo.closest('a[href^="https://wa.me/"]')) {
+        w.fbq?.('track', 'Contact');
+        w.ttq?.track('Contact');
+      }
     });
   }
 </script>
