@@ -19,12 +19,10 @@ export const DIAS_TESTE = 30;
  * sempre, o `precoBlackFriday` do plano (Solo R$ 37, Profissional R$ 67, Barber Pro R$ 97) e mantém
  * os 30 dias grátis. O app não aplica sozinho: a equipe grava esse valor na adesão ao assinar pelo
  * WhatsApp. NUNCA escrever "metade" ou "50%": R$ 37 é 55% de R$ 67.
- * REMOVER em 08/12/2026: troque por `null` e publique; faixa, preços e textos voltam ao normal.
+ * Encerrada em 08/12/2026 (`null`): faixa, preços e textos voltaram ao normal. As contas criadas até
+ * 07/12 continuam com o preço da Black Friday, gravado pela equipe ao assinar.
  */
-export const BLACK_FRIDAY: { cadastroAte: string; aPartirDe: string } | null = {
-  cadastroAte: '07/12',
-  aPartirDe: 'R$ 37',
-};
+export const BLACK_FRIDAY: { cadastroAte: string; aPartirDe: string } | null = null;
 
 export const planos: Plano[] = [
   {
