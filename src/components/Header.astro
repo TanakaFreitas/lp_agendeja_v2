@@ -2,7 +2,7 @@
 import Logo from './Logo.astro';
 import Icon from './Icon.astro';
 import { CADASTRO, LOGIN } from '../data/links';
-import { BLACK_FRIDAY } from '../data/planos';
+import { PROMOCAO } from '../data/planos';
 
 const nav = [
   { href: '/#funcionalidades', label: 'Funcionalidades' },
@@ -13,9 +13,9 @@ const nav = [
 ---
 
 {
-  BLACK_FRIDAY && (
-    <a class="faixa-bf" href="/#planos">
-      Black Friday até {BLACK_FRIDAY.cadastroAte}: a partir de {BLACK_FRIDAY.aPartirDe} por mês, para sempre
+  PROMOCAO && (
+    <a class="faixa-promo" href="/#planos">
+      {PROMOCAO.nome} até {PROMOCAO.cadastroAte}: a partir de {PROMOCAO.aPartirDe} por mês
     </a>
   )
 }
@@ -57,7 +57,7 @@ const nav = [
 
 <style>
   /* Fora do cabeçalho fixo, de propósito: assim o scroll-padding das âncoras continua certo. */
-  .faixa-bf {
+  .faixa-promo {
     display: block;
     padding: var(--s-8) var(--s-16);
     background: var(--secondary);
@@ -68,7 +68,7 @@ const nav = [
     text-decoration: none;
   }
 
-  .faixa-bf:hover {
+  .faixa-promo:hover {
     text-decoration: underline;
     text-underline-offset: 4px;
   }

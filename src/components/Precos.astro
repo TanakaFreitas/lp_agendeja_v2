@@ -2,7 +2,7 @@
 import Icon from './Icon.astro';
 import WhatsAppIcon from './WhatsAppIcon.astro';
 import { CADASTRO, whatsapp } from '../data/links';
-import { planos, DIAS_TESTE, BLACK_FRIDAY, rotuloProfissionais } from '../data/planos';
+import { planos, DIAS_TESTE, PROMOCAO, rotuloProfissionais } from '../data/planos';
 
 const inclusos = [
   'Agendamentos ilimitados',
@@ -22,10 +22,10 @@ const inclusos = [
         Não pede cartão.
       </p>
       {
-        BLACK_FRIDAY && (
-          <p class="lead bf-lead">
-            <strong>Black Friday até {BLACK_FRIDAY.cadastroAte}:</strong> crie a conta até lá e o preço de cada plano
-            fica guardado para sempre.
+        PROMOCAO && (
+          <p class="lead promo-lead">
+            <strong>{PROMOCAO.nome} até {PROMOCAO.cadastroAte}:</strong> crie a conta até lá e pague o preço
+            promocional enquanto for assinante.
           </p>
         )
       }
@@ -39,12 +39,12 @@ const inclusos = [
             <h3>{p.nome}</h3>
             <p class="resumo">{p.resumo}</p>
             <p class="preco">
-              {BLACK_FRIDAY && (
+              {PROMOCAO && (
                 <span class="antes">
                   <span class="sr-only">Preço normal: </span>R$&nbsp;{p.preco}
                 </span>
               )}
-              <span class="valor">R$&nbsp;{BLACK_FRIDAY ? p.precoBlackFriday : p.preco}</span>
+              <span class="valor">R$&nbsp;{PROMOCAO ? p.precoPromocao : p.preco}</span>
               <span class="mes">/mês</span>
             </p>
             <p class="limite">
@@ -79,10 +79,10 @@ const inclusos = [
     </ul>
 
     <ul class="notas">
-      {BLACK_FRIDAY && (
+      {PROMOCAO && (
         <li>
-          <Icon name="checkCircle" size={20} />Crie a conta até {BLACK_FRIDAY.cadastroAte} e o preço da Black Friday
-          vale para sempre
+          <Icon name="checkCircle" size={20} />Crie a conta até {PROMOCAO.cadastroAte} e o preço de férias
+          vale enquanto você for assinante
         </li>
       )}
       <li><Icon name="checkCircle" size={20} />{DIAS_TESTE} dias grátis em toda barbearia nova, criados no cadastro</li>
@@ -170,7 +170,7 @@ const inclusos = [
     margin-right: var(--s-8);
   }
 
-  .bf-lead {
+  .promo-lead {
     margin-top: var(--s-12);
     color: var(--text);
   }
