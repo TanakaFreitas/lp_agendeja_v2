@@ -25,11 +25,7 @@ export const DIAS_TESTE = 30;
  * Antes dela houve a Black Friday (até 07/12/2026: R$ 37 / 67 / 97 para sempre). As contas criadas
  * até 07/12 continuam com aquele preço, gravado pela equipe ao assinar.
  */
-export const PROMOCAO: { nome: string; cadastroAte: string; aPartirDe: string } | null = {
-  nome: 'Promoção de férias',
-  cadastroAte: '31/01/2027',
-  aPartirDe: 'R$ 47',
-};
+export const PROMOCAO: { nome: string; cadastroAte: string; aPartirDe: string } | null = null;
 
 export const planos: Plano[] = [
   {
